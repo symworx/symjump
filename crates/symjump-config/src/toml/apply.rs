@@ -16,20 +16,16 @@ pub(super) fn apply_kv(
     match section {
         Section::Root => match (key, val) {
             ("root", Value::Str(s)) => cfg.root = Some(s),
+            ("action_builtins", Value::Bool(b)) => cfg.action_builtins = b,
             _ => return Err(bad()),
         },
-        Section::Keys => {
-            let s = match val {
-                Value::Str(s) => s,
-                Value::Int(_) => return Err(bad()),
-            };
-            match key {
-                "leader" => cfg.keys.leader = s,
-                "kids" => cfg.keys.kids = s,
-                "actions" => cfg.keys.actions = s,
-                _ => return Err(bad()),
-            }
-        }
+        Section::Keys => match (key, val) {
+            ("leader", Value::Str(s)) => cfg.keys.leader = s,
+            ("kids", Value::Str(s)) => cfg.keys.kids = s,
+            ("actions", Value::Str(s)) => cfg.keys.actions = s,
+            ("bind", Value::Bool(b)) => cfg.keys.bind = b,
+            _ => return Err(bad()),
+        },
         Section::Frequent => match (key, val) {
             ("source", Value::Str(s)) => cfg.frequent.source = s,
             ("max", Value::Int(n)) => cfg.frequent.max = n,
@@ -38,7 +34,7 @@ pub(super) fn apply_kv(
         Section::Ai => {
             let s = match val {
                 Value::Str(s) => s,
-                Value::Int(_) => return Err(bad()),
+                Value::Int(_) | Value::Bool(_) => return Err(bad()),
             };
             match key {
                 "default" => cfg.ai.default = s.trim().to_ascii_lowercase(),

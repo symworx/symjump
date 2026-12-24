@@ -6,6 +6,8 @@ pub struct Keys {
     pub leader: String,
     pub kids: String,
     pub actions: String,
+    /// When false, the hook installs no readline binds.
+    pub bind: bool,
 }
 
 impl Default for Keys {
@@ -14,6 +16,7 @@ impl Default for Keys {
             leader: "M-p".into(),
             kids: "M-P".into(),
             actions: "M-x".into(),
+            bind: true,
         }
     }
 }

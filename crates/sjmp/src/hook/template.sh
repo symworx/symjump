@@ -717,16 +717,7 @@ sjmp_align_action_rows() {
 sjmp_actions() {
   local rows row kind payload sel modefile saved status
   rows="$("$sjmp_bin" action list)"
-  # Built-in rows use a free key. Align once so they share columns with the list.
-  if ! printf '%s\n' "$rows" | awk '$1 == "t" { found = 1 } END { exit !found }'; then
-    rows="${rows:+$rows$'\n'}t tmux session sjmp_tmux"
-  fi
-  if ! printf '%s\n' "$rows" | awk '$1 == "a" { found = 1 } END { exit !found }'; then
-    rows="${rows:+$rows$'\n'}a agent agent sjmp_tmux_here"
-  fi
-  if ! printf '%s\n' "$rows" | awk '$1 == "w" { found = 1 } END { exit !found }'; then
-    rows="${rows:+$rows$'\n'}w panes panes sjmp_panes"
-  fi
+__SJMP_ACTION_BUILTINS__
   rows="$(printf '%s\n' "$rows" | sjmp_align_action_rows)"
   # Esc closes this first picker. Esc on the favorite picker comes back here.
   while true; do
@@ -801,13 +792,5 @@ sjmp_actions() {
 }
 # Readline macros, not bind -x: bash reverts cd after a bind -x widget.
 # Non-interactive shells have no line editing. bind would warn there.
-if [ -n "${BASH_VERSION:-}" ] && case $- in *i*) true ;; *) false ;; esac; then
-  bind '"\ep": "\C-ujmp\C-m"'
-  bind '"\eP": "\C-usjmp_kids\C-m"'
-  # M-x opens the palette when readline receives it. vterm keeps M-x
-  # for Emacs, so the shared actions chord there is M-Enter.
-  bind '"\ex": "\C-usjmp_actions\C-m"'
-  # Terminals send Enter as CR or LF.
-  bind '"\e\C-m": "\C-usjmp_actions\C-m"'
-  bind '"\e\C-j": "\C-usjmp_actions\C-m"'
+__SJMP_READLINE_BINDS__
 

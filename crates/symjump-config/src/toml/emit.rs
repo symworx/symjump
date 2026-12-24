@@ -6,12 +6,17 @@ use crate::model::Config;
 pub(super) fn emit_config(cfg: &Config) -> String {
     let mut out = String::new();
     if let Some(root) = &cfg.root {
-        out.push_str(&format!("root = {}\n\n", emit_string(root)));
+        out.push_str(&format!("root = {}\n", emit_string(root)));
     }
+    out.push_str(&format!(
+        "action_builtins = {}\n\n",
+        emit_bool(cfg.action_builtins)
+    ));
     out.push_str("[keys]\n");
     out.push_str(&format!("leader = {}\n", emit_string(&cfg.keys.leader)));
     out.push_str(&format!("kids = {}\n", emit_string(&cfg.keys.kids)));
-    out.push_str(&format!("actions = {}\n\n", emit_string(&cfg.keys.actions)));
+    out.push_str(&format!("actions = {}\n", emit_string(&cfg.keys.actions)));
+    out.push_str(&format!("bind = {}\n\n", emit_bool(cfg.keys.bind)));
     out.push_str("[frequent]\n");
     out.push_str(&format!("source = {}\n", emit_string(&cfg.frequent.source)));
     out.push_str(&format!("max = {}\n\n", cfg.frequent.max));
@@ -79,4 +84,8 @@ pub(super) fn emit_config(cfg: &Config) -> String {
 
 fn emit_string(s: &str) -> String {
     format!("\"{}\"", s.replace('\\', "\\\\").replace('"', "\\\""))
+}
+
+fn emit_bool(v: bool) -> &'static str {
+    if v { "true" } else { "false" }
 }

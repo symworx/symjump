@@ -1,9 +1,13 @@
 root = "~/src"
+# action_builtins = false drops the built-in t, a, and w rows.
+action_builtins = true
 
 [keys]
 leader = "M-p"
 kids = "M-P"
 actions = "M-x"
+# bind = false installs no readline binds.
+bind = true
 
 [ai]
 default = "grok"

@@ -10,6 +10,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - `sjmp check` reports whether `fzf` and `tmux` are on `PATH`. `sjmp doctor` also prints install links. The first run prints the check.
+- `[keys] bind = false` installs no readline binds. `jmp` and `sjmp` still work. `a` and `l` in the places and kids pickers stay.
+- `action_builtins = false` drops the built-in `t`, `a`, and `w` action rows. Configured actions stay.
 
 ### Changed
 

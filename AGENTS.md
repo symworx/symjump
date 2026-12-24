@@ -12,7 +12,7 @@ Authoritative design: [docs/DESIGN.md](docs/DESIGN.md). Roadmap: [docs/ROADMAP.m
 
 ## What to build (in order)
 
-Shipped: CLI `list` / `jump` / `pin` / `unpin` / `kids`, closed TOML subset, bash hook + `jmp`, `M-p` / `M-P` / `M-Enter` in a normal shell and in vterm, `M-x` when readline receives it, numbered picks while the query is empty, `sjmp action` / `action add` / `action rm` / `exec` / `toolbox`, `sjmp config` for the `[dashboard]` split.
+Shipped: CLI `list` / `jump` / `pin` / `unpin` / `kids`, closed TOML subset, bash hook + `jmp`, `M-p` / `M-P` / `M-Enter` in a normal shell and in vterm, `M-x` when readline receives it, numbered picks while the query is empty, `sjmp action` / `action add` / `action rm` / `exec` / `toolbox`, `sjmp config` for the `[dashboard]` split. `[keys] bind = false` installs no readline binds. `action_builtins = false` drops the built-in `t`, `a`, and `w` rows.
 
 Remaining:
 
@@ -34,6 +34,8 @@ Do **not** start a VTE/GPU terminal emulator. The bash hook runs when `$INSIDE_E
 | `a` | that default, when key `a` is free: agent dashboard for `$PWD` (`sjmp_tmux_here`). The row label is `agent`. Always a new window. A configured key `a` replaces it |
 | `w` | that default, when key `w` is free: preset pane grids for `$PWD` (`sjmp_panes`). Built-ins are 2x2, 2x3, 3x2. `[[panes]]` replaces them. `[[windows]]` still loads. A configured key `w` replaces the row |
 | `Esc` | on a later picker: back to the previous one. On the first picker: close |
+
+`[keys] bind = false` installs none of the readline binds above, including `M-<key>`. `action_builtins = false` drops the built-in `t`, `a`, and `w` rows. Places-list `a` and `l` stay.
 | `M-<key>` | jump favorite with that `keys` letter |
 | Enter | places and kids pickers: `cd` |
 | `a` | those pickers, query empty: dashboard for `[ai] default` |

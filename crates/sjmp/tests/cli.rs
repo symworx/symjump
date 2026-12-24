@@ -395,6 +395,51 @@ fn init_bash_binds_favorite_meta_keys() {
 }
 
 #[test]
+fn init_bash_opt_out_skips_binds_and_builtin_rows() {
+    let tmp = scratch("opt-out");
+    let cfg = tmp.join("favorites.toml");
+    fs::write(
+        &cfg,
+        "\
+action_builtins = false
+
+[keys]
+bind = false
+
+[[favorites]]
+label = \"worx\"
+path = \"~/worx\"
+keys = \"w\"
+
+[[actions.agent]]
+label = \"grok-build\"
+keys = \"g\"
+cmd = \"grok\"
+",
+    )
+    .unwrap();
+    let out = bin()
+        .args(["--config", cfg.to_str().unwrap(), "init", "bash"])
+        .output()
+        .unwrap();
+    let s = String::from_utf8_lossy(&out.stdout);
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    assert!(!s.contains("bind '\""));
+    assert!(!s.contains("t tmux session sjmp_tmux"));
+    assert!(!s.contains("a agent agent sjmp_tmux_here"));
+    assert!(!s.contains("w panes panes sjmp_panes"));
+    assert!(s.contains("jmp()"));
+    assert!(s.contains("sjmp_actions()"));
+    assert!(s.contains("action list"));
+    assert!(s.contains("enter: cd   a: grok   l: ollama"));
+    let _ = fs::remove_dir_all(&tmp);
+}
+
+#[test]
 fn first_run_creates_default_config() {
     let tmp = scratch("first-run");
     let xdg = tmp.join("xdg");

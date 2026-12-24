@@ -117,6 +117,8 @@ cmd = "grok"
     fn empty_toml_gets_defaults() {
         let c = Config::parse_str("").unwrap();
         assert_eq!(c.keys.leader, "M-p");
+        assert!(c.keys.bind);
+        assert!(c.action_builtins);
         assert_eq!(c.ai.command().unwrap(), "grok");
         assert_eq!(c.dashboard.layout(), "vertical\n66 0\n34 1 50 50\n");
         assert!(c.favorites.is_empty());
@@ -178,6 +180,33 @@ size = 40
             Config::parse_str("[[dashboard.pane]]\nsize = 60\n\n[[dashboard.pane]]\nsize = 50\n")
                 .is_err()
         );
+    }
+
+    #[test]
+    fn opt_out_binds_and_action_builtins() {
+        let off = "\
+action_builtins = false
+
+[keys]
+bind = false
+";
+        let c = Config::parse_str(off).unwrap();
+        assert!(!c.action_builtins);
+        assert!(!c.keys.bind);
+        assert_eq!(c.keys.leader, "M-p");
+        let again = Config::parse_str(&c.to_toml().unwrap()).unwrap();
+        assert_eq!(again, c);
+
+        let on = Config::parse_str("action_builtins = true\n\n[keys]\nbind = true\n").unwrap();
+        assert!(on.action_builtins);
+        assert!(on.keys.bind);
+
+        let bad = |src: &str| Config::parse_str(src).unwrap_err().to_string();
+        assert!(bad("action_builtins = \"false\"\n").contains("action_builtins"));
+        assert!(bad("[keys]\nbind = \"false\"\n").contains("bind"));
+        assert!(bad("[keys]\nbind = 0\n").contains("bind"));
+        assert!(bad("[keys]\nleader = false\n").contains("leader"));
+        assert!(bad("[ai]\naction_builtins = false\n").contains("action_builtins"));
     }
 
     #[test]

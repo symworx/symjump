@@ -30,9 +30,11 @@ impl Config {
     }
 }
 
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Config {
     pub root: Option<String>,
+    /// When false, the action palette does not add the built-in t, a, and w rows.
+    pub action_builtins: bool,
     pub keys: Keys,
     pub frequent: Frequent,
     pub ai: Ai,
@@ -40,4 +42,20 @@ pub struct Config {
     pub favorites: Vec<Favorite>,
     pub actions: Actions,
     pub panes: Vec<PaneLayout>,
+}
+
+impl Default for Config {
+    fn default() -> Self {
+        Self {
+            root: None,
+            action_builtins: true,
+            keys: Keys::default(),
+            frequent: Frequent::default(),
+            ai: Ai::default(),
+            dashboard: Dashboard::default(),
+            favorites: Vec::new(),
+            actions: Actions::default(),
+            panes: Vec::new(),
+        }
+    }
 }

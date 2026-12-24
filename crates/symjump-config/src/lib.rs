@@ -3,9 +3,9 @@
 
 //! Config file types and I/O for symjump.
 //!
-//! Parser is a closed subset of TOML (no serde): root keys, `[keys]`,
-//! `[frequent]`, `[ai]`, `[dashboard]`, `[[favorites]]`, `[[actions.toolbox]]`,
-//! `[[actions.agent]]`, `[[panes]]` (`[[windows]]` still loads).
+//! Parser is a closed subset of TOML (no serde): root keys (`action_builtins`),
+//! `[keys]` (`bind`), `[frequent]`, `[ai]`, `[dashboard]`, `[[favorites]]`,
+//! `[[actions.toolbox]]`, `[[actions.agent]]`, `[[panes]]` (`[[windows]]` still loads).
 
 mod error;
 mod io;

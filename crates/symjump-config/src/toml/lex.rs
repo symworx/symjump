@@ -20,6 +20,7 @@ pub(super) enum Section {
 pub(super) enum Value {
     Str(String),
     Int(u32),
+    Bool(bool),
 }
 
 pub(super) fn strip_comment(line: &str) -> &str {
@@ -66,6 +67,10 @@ pub(super) fn parse_kv(line: &str, line_no: usize) -> Result<(String, Value), Co
     let raw = line[eq + 1..].trim();
     let val = if raw.starts_with('"') {
         Value::Str(unquote(raw, line_no)?)
+    } else if raw == "true" {
+        Value::Bool(true)
+    } else if raw == "false" {
+        Value::Bool(false)
     } else {
         let n: u32 = raw
             .parse()

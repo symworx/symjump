@@ -76,6 +76,7 @@ fn hook_skips_emacs_and_binds_meta() {
     assert!(h.contains("exec ollama run"));
     assert!(!h.contains("printf 'g\\tgrok-build"));
     assert!(!h.contains(r#"jmp w"#));
+    assert!(!h.contains("__SJMP_"));
 }
 
 #[test]
@@ -134,6 +135,50 @@ fn hook_binds_favorite_meta_keys_except_leader() {
     assert!(h.contains(r#"bind '"\ew": "\C-ujmp w\C-m"'"#));
     assert!(h.contains(r#"bind '"\es": "\C-ujmp s\C-m"'"#));
     assert!(!h.contains(r#"jmp p"#));
+    assert!(h.contains(r#"bind '"\ep": "\C-ujmp\C-m"'"#));
+}
+
+#[test]
+fn hook_bind_false_installs_no_readline_binds() {
+    let mut cfg = Config {
+        favorites: vec![Favorite {
+            label: "worx".into(),
+            path: "~/worx".into(),
+            keys: Some("w".into()),
+        }],
+        ..Config::default()
+    };
+    cfg.keys.bind = false;
+    let h = bash_hook(&cfg);
+    assert!(!h.contains("bind '\""));
+    assert!(h.contains("jmp()"));
+    assert!(h.contains("sjmp_actions()"));
+    assert!(h.contains("sjmp_kids()"));
+    assert!(h.contains("enter: cd   a: grok   l: ollama"));
+    assert!(h.contains("printf a >"));
+    assert!(h.contains("printf l >"));
+    let path = std::env::temp_dir().join("sjmp-hook-nobind.sh");
+    std::fs::write(&path, &h).unwrap();
+    let status = std::process::Command::new("bash")
+        .arg("-n")
+        .arg(&path)
+        .status()
+        .expect("bash");
+    let _ = std::fs::remove_file(&path);
+    assert!(status.success(), "hook with bind = false failed bash -n");
+}
+
+#[test]
+fn hook_action_builtins_false_skips_default_rows() {
+    let mut cfg = Config::default();
+    cfg.action_builtins = false;
+    let h = bash_hook(&cfg);
+    assert!(!h.contains("t tmux session sjmp_tmux"));
+    assert!(!h.contains("a agent agent sjmp_tmux_here"));
+    assert!(!h.contains("w panes panes sjmp_panes"));
+    assert!(h.contains("action list"));
+    assert!(h.contains("sjmp_tmux()"));
+    assert!(h.contains("sjmp_panes()"));
     assert!(h.contains(r#"bind '"\ep": "\C-ujmp\C-m"'"#));
 }
 
